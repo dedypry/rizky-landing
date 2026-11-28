@@ -1,0 +1,145 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: products
+    // Document ID: auto-generated
+    //
+    // Collection: settings
+    // Document ID: store
+    //
+    // Collection: catalogs
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required, 1..200 chars)
+    //   - description: string (optional, <= 2000 chars)
+    //   - fileUrl: string (required, 1..2048 chars)
+    //   - fileName: string (optional, <= 255 chars)
+    //   - fileSize: string (optional, <= 50 chars)
+    //   - category: string (optional, <= 100 chars)
+    //   - isActive: bool (optional)
+    //   - createdAt: timestamp (optional, immutable once set)
+    //   - updatedAt: timestamp (optional)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    function isStr(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function optStr(d, k, max) {
+      return !(k in d) || isStr(d[k], max);
+    }
+
+    function validVariant(v) {
+      return v is map
+        && (!('price' in v) || (v.price is number && v.price >= 0))
+        && (!('stock' in v) || (v.stock is number && v.stock >= 0))
+        && (!('priceTiers' in v) || (v.priceTiers is list && v.priceTiers.size() <= 50))
+        && (!('sku' in v) || isStr(v.sku, 100))
+        && (!('label' in v) || isStr(v.label, 200))
+        && (!('id' in v) || isStr(v.id, 100))
+        && (!('dimensions' in v) || isStr(v.dimensions, 200))
+        && (!('weight' in v) || isStr(v.weight, 100));
+    }
+
+    function validProduct(d) {
+      return d.keys().hasOnly([
+                'name', 'brand', 'category', 'subCategory', 'material',
+                'certification', 'description', 'imageUrl', 'variants',
+                'isFeatured', 'isActive', 'deletedAt', 'createdAt', 'updatedAt'
+              ])
+        && d.keys().hasAll(['name', 'category'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+        && d.category in ['tangga', 'tempat-sampah']
+        && optStr(d, 'brand', 200)
+        && optStr(d, 'subCategory', 200)
+        && optStr(d, 'material', 200)
+        && optStr(d, 'certification', 200)
+        && optStr(d, 'description', 5000)
+        && optStr(d, 'imageUrl', 2048)
+        && (!('variants' in d) || (d.variants is list && d.variants.size() <= 50
+              && (d.variants.size() == 0 || validVariant(d.variants[0]))))
+        && (!('isFeatured' in d) || d.isFeatured is bool)
+        && (!('isActive' in d) || d.isActive is bool)
+        && (!('deletedAt' in d) || d.deletedAt == null || d.deletedAt is timestamp)
+        && (!('createdAt' in d) || d.createdAt is timestamp)
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    function validHeroBanner(b) {
+      return b is map
+        && b.keys().hasOnly(['id', 'imageUrl', 'alt', 'caption', 'objectPosition', 'isActive', 'sortOrder'])
+        && isStr(b.id, 100)
+        && isStr(b.imageUrl, 2048)
+        && optStr(b, 'alt', 200)
+        && optStr(b, 'caption', 300)
+        && optStr(b, 'objectPosition', 100)
+        && (!('isActive' in b) || b.isActive is bool)
+        && (!('sortOrder' in b) || (b.sortOrder is number && b.sortOrder >= 0 && b.sortOrder <= 99));
+    }
+
+    function validSettings(d) {
+      return d.keys().hasOnly(['storeName', 'whatsappNumber', 'themeColor', 'heroBanners', 'updatedAt'])
+        && (!('storeName' in d) || (d.storeName is string && d.storeName.size() <= 100))
+        && (!('whatsappNumber' in d) || (d.whatsappNumber is string && d.whatsappNumber.size() <= 20))
+        && (!('themeColor' in d) || (d.themeColor is string
+              && d.themeColor.matches('^#[0-9A-Fa-f]{6}$')))
+        && (!('heroBanners' in d) || (d.heroBanners is list && d.heroBanners.size() <= 10
+              && (d.heroBanners.size() == 0 || validHeroBanner(d.heroBanners[0]))))
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    function validCatalog(d) {
+      return d.keys().hasOnly(['title', 'description', 'fileUrl', 'fileName', 'fileSize', 'category', 'isActive', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['title', 'fileUrl'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && optStr(d, 'description', 2000)
+        && d.fileUrl is string && d.fileUrl.size() > 0 && d.fileUrl.size() <= 2048
+        && optStr(d, 'fileName', 255)
+        && optStr(d, 'fileSize', 50)
+        && optStr(d, 'category', 100)
+        && (!('isActive' in d) || d.isActive is bool)
+        && (!('createdAt' in d) || d.createdAt is timestamp)
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    // Collection Rules
+    match /products/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin() && validProduct(request.resource.data);
+      allow update: if isAdmin() && validProduct(request.resource.data)
+        && (!('createdAt' in resource.data)
+            || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/store {
+      allow get: if true;
+      allow create, update: if isAdmin() && validSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /catalogs/{id} {
+      allow get, list: if true;
+      allow create: if isAdmin() && validCatalog(request.resource.data);
+      allow update: if isAdmin() && validCatalog(request.resource.data)
+        && (!('createdAt' in resource.data)
+            || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

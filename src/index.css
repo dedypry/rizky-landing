@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/* Brand accent dari admin + palet gaya pusatladderjakarta.com */
+@theme inline {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-hero: "Montserrat", var(--font-sans);
+  --font-hero-title: "Poppins", var(--font-sans);
+  --color-brand: var(--accent);
+  --color-brand-hover: var(--accent-hover);
+  --color-brand-soft: var(--accent-soft);
+  --color-brand-fg: var(--accent-soft-foreground);
+  --color-plj: #186bb1;
+  --color-plj-tagline: #4493d6;
+  --color-plj-deep: #082845;
+  --color-ink: #1f2326;
+  --color-ink-body: #606060;
+  --color-surface-section: #ebebeb;
+  --color-surface-footer: #f1f5f9;
+  --color-cta-btn: #f7f7f7;
+  --color-cta-btn-hover: #f1f1f1;
+  --color-navy-950: #060f1f;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #12305a;
+  --color-gold: #f59e0b;
+  --color-wa: #25d366;
+  --color-wa-hover: #1ebe5b;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7.5rem;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #ffffff;
+  color: var(--color-ink-body);
+  font-size: 16px;
+  line-height: 1.625;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hero {
+  font-family: var(--font-hero);
+}
+
+.font-hero-title {
+  font-family: var(--font-hero-title);
+}
+
+.max-w-content {
+  max-width: 1160px;
+}
+
+.btn-pill {
+  border-radius: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}

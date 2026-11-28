@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <!-- Glow and Shadow Filters -->
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+    <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#fbbf24" flood-opacity="0.6" />
+    </filter>
+
+    <!-- Character Gradients -->
+    <linearGradient id="skin" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffdbac" />
+      <stop offset="100%" stop-color="#f1c27d" />
+    </linearGradient>
+
+    <linearGradient id="helmetGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#eab308" />
+      <stop offset="100%" stop-color="#ca8a04" />
+    </linearGradient>
+
+    <linearGradient id="suitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <linearGradient id="vestGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#ea580c" />
+    </linearGradient>
+
+    <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Circle Glow -->
+  <circle cx="250" cy="250" r="190" fill="#2563eb" fill-opacity="0.15" />
+  <circle cx="250" cy="250" r="150" fill="#f59e0b" fill-opacity="0.1" />
+
+  <!-- Main 3D Avatar Body Group -->
+  <g filter="url(#shadow3d)" transform="translate(10, 0)">
+    <!-- Shoulders & Body -->
+    <path d="M 120 420 Q 250 360 380 420 L 400 500 L 100 500 Z" fill="url(#suitGrad)" />
+    <!-- Safety Vest Over Suit -->
+    <path d="M 160 410 L 210 500 L 130 500 Z" fill="url(#vestGrad)" />
+    <path d="M 340 410 L 370 500 L 290 500 Z" fill="url(#vestGrad)" />
+    <!-- Silver Reflective Strips -->
+    <rect x="175" y="440" width="30" height="60" fill="#e2e8f0" rx="4" />
+    <rect x="295" y="440" width="30" height="60" fill="#e2e8f0" rx="4" />
+
+    <!-- Neck -->
+    <rect x="220" y="310" width="60" height="60" rx="20" fill="url(#skin)" />
+
+    <!-- Head -->
+    <ellipse cx="250" cy="240" rx="80" ry="90" fill="url(#skin)" />
+
+    <!-- Ears -->
+    <ellipse cx="168" cy="245" rx="16" ry="24" fill="url(#skin)" />
+    <ellipse cx="332" cy="245" rx="16" ry="24" fill="url(#skin)" />
+
+    <!-- Eyes (3D Stylized Big Eyes with Highlights) -->
+    <ellipse cx="215" cy="225" rx="16" ry="22" fill="#0f172a" />
+    <ellipse cx="285" cy="225" rx="16" ry="22" fill="#0f172a" />
+    <!-- Eye Pupil Highlights -->
+    <circle cx="210" cy="217" r="7" fill="#ffffff" />
+    <circle cx="280" cy="217" r="7" fill="#ffffff" />
+    <circle cx="220" cy="232" r="3" fill="#ffffff" />
+    <circle cx="290" cy="232" r="3" fill="#ffffff" />
+
+    <!-- Eyebrows -->
+    <path d="M 195 195 Q 215 185 235 195" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" />
+    <path d="M 265 195 Q 285 185 305 195" fill="none" stroke="#475569" stroke-width="5" stroke-linecap="round" />
+
+    <!-- Friendly Smile -->
+    <path d="M 210 265 Q 250 300 290 265" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round" />
+    <!-- Tongue / Cheek Blush -->
+    <path d="M 225 275 Q 250 295 275 275 Z" fill="#ef4444" />
+    <ellipse cx="185" cy="250" rx="14" ry="8" fill="#f43f5e" fill-opacity="0.3" />
+    <ellipse cx="315" cy="250" rx="14" ry="8" fill="#f43f5e" fill-opacity="0.3" />
+
+    <!-- Nose -->
+    <ellipse cx="250" cy="240" rx="10" ry="8" fill="#eab308" fill-opacity="0.4" />
+
+    <!-- Safety Helmet 3D -->
+    <path d="M 155 210 Q 250 80 345 210 Z" fill="url(#helmetGrad)" />
+    <!-- Helmet Brim / Visor Edge -->
+    <path d="M 140 210 C 140 200, 360 200, 360 210 C 360 222, 140 222, 140 210 Z" fill="#ca8a04" />
+    <!-- Helmet Top Ridge -->
+    <path d="M 230 115 Q 250 90 270 115 L 265 200 L 235 200 Z" fill="#fef08a" />
+    <rect x="235" y="160" width="30" height="25" rx="6" fill="#ca8a04" />
+
+    <!-- HUGE 3D THUMBS UP HAND IN FOREGROUND -->
+    <g transform="translate(290, 180)" filter="url(#glowGold)">
+      <!-- Arm Sleeves -->
+      <path d="M 50 180 L 120 220 L 110 260 L 30 210 Z" fill="#2563eb" />
+      <rect x="80" y="210" width="40" height="25" rx="8" fill="#f97316" />
+
+      <!-- Folded Fingers -->
+      <rect x="20" y="125" width="55" height="22" rx="11" fill="url(#skin)" stroke="#d97706" stroke-width="1.5" />
+      <rect x="18" y="145" width="58" height="22" rx="11" fill="url(#skin)" stroke="#d97706" stroke-width="1.5" />
+      <rect x="20" y="165" width="52" height="22" rx="11" fill="url(#skin)" stroke="#d97706" stroke-width="1.5" />
+      <rect x="25" y="185" width="45" height="20" rx="10" fill="url(#skin)" stroke="#d97706" stroke-width="1.5" />
+
+      <!-- Palm Base -->
+      <path d="M 20 120 C 10 160, 20 210, 65 210 C 100 210, 105 160, 75 120 Z" fill="url(#skin)" />
+
+      <!-- BIG THUMB EXTENDED UPWARDS -->
+      <path d="M 35 130 Q 30 20 65 15 C 90 10, 95 60, 75 130 Z" fill="url(#skin)" stroke="#d97706" stroke-width="2" />
+      <!-- Thumb Nail -->
+      <ellipse cx="60" cy="35" rx="12" ry="16" fill="#ffffff" fill-opacity="0.5" />
+    </g>
+  </g>
+
+  <!-- Floating 3D Rating Stars & Quality Badge Overlay -->
+  <g transform="translate(45, 60)" filter="url(#glowGold)">
+    <!-- 5 Star Badge -->
+    <rect x="0" y="0" width="140" height="42" rx="21" fill="#0f172a" fill-opacity="0.9" stroke="#fbbf24" stroke-width="2" />
+    <g transform="translate(15, 11)" fill="url(#starGrad)">
+      <polygon points="10,0 13,7 20,7 15,12 17,19 10,15 3,19 5,12 0,7 7,7" />
+      <polygon points="32,0 35,7 42,7 37,12 39,19 32,15 25,19 27,12 22,7 29,7" />
+      <polygon points="54,0 57,7 64,7 59,12 61,19 54,15 47,19 49,12 44,7 51,7" />
+      <polygon points="76,0 79,7 86,7 81,12 83,19 76,15 69,19 71,12 66,7 73,7" />
+      <polygon points="98,0 101,7 108,7 103,12 105,19 98,15 91,19 93,12 88,7 95,7" />
+    </g>
+  </g>
+
+  <!-- Guaranteed 100% Quality Badge -->
+  <g transform="translate(30, 360)">
+    <rect x="0" y="0" width="165" height="50" rx="25" fill="url(#badgeGrad)" stroke="#ffffff" stroke-width="2" filter="url(#shadow3d)" />
+    <text x="82" y="22" font-family="system-ui, sans-serif" font-weight="900" font-size="13" fill="#ffffff" text-anchor="middle">
+      100% GARANSI
+    </text>
+    <text x="82" y="38" font-family="system-ui, sans-serif" font-weight="800" font-size="11" fill="#fef08a" text-anchor="middle">
+      KUALITAS TERJAMIN
+    </text>
+  </g>
+</svg>
