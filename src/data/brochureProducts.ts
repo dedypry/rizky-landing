@@ -33,7 +33,8 @@ const base = {
   isActive: true,
 }
 
-export const BROCHURE_PRODUCTS: ProductInput[] = [
+/** Tempat sampah HDPE — brosur Dalton Dustbin 2021 (U, roda, pedal, medis, tiang, indoor). */
+export const DUSTBIN_BROCHURE_PRODUCTS: ProductInput[] = [
   // ===================== TEMPAT SAMPAH (DALTON DUSTBIN) =====================
   {
     ...base,
@@ -138,7 +139,10 @@ export const BROCHURE_PRODUCTS: ProductInput[] = [
       v('B1313', '75 Liter (Locked Lid)', 'Ø 42 x 83 cm', '3 Kg', 2),
     ],
   },
+]
 
+/** Tangga — brosur Dalton & Denko 2021 + seri Triple S (teleskopik, multipurpose, fiberglass, dll.). */
+export const LADDER_BROCHURE_PRODUCTS: ProductInput[] = [
   // ===================== TANGGA DALTON =====================
   {
     ...base,
@@ -391,4 +395,9 @@ export const BROCHURE_PRODUCTS: ProductInput[] = [
       v('TS2081', 'Multipurpose 2 x 10 Steps (8,1 M)', '114 x 50 x 20 cm', '25,5 Kg', 146),
     ],
   },
+]
+
+export const BROCHURE_PRODUCTS: ProductInput[] = [
+  ...DUSTBIN_BROCHURE_PRODUCTS,
+  ...LADDER_BROCHURE_PRODUCTS,
 ]

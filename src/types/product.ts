@@ -46,3 +46,26 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   tangga: 'Tangga',
   'tempat-sampah': 'Tempat Sampah',
 }
+
+/** Tipe / seri produk dari brosur Dalton (dustbin), Dalton & Denko (ladder), dan Triple S. */
+export const SUB_CATEGORIES: Record<Category, readonly string[]> = {
+  'tempat-sampah': [
+    'U-Series',
+    'Wheeled Dustbin',
+    'Pedal Series',
+    'Medical Series',
+    'Pole Series',
+    'Indoor / Compact',
+  ],
+  tangga: [
+    'Single Telescopic',
+    'Multipurpose Telescopic',
+    'Multipurpose',
+    'Step Ladder',
+    'Household',
+    'Multifunction',
+    'Extension',
+    'Fibreglass 35KV',
+    'Single & Multipurpose Telescopic',
+  ],
+}

@@ -8,7 +8,7 @@ import { ProductDetailModal } from '../../components/landing/ProductDetailModal'
 import { DownloadCatalogModal } from '../../components/landing/DownloadCatalogModal'
 import { Features, HowToOrder } from '../../components/landing/Sections'
 import { fetchProducts } from '../../services/productService'
-import { CATEGORY_LABEL, type Category, type Product } from '../../types/product'
+import { CATEGORY_LABEL, SUB_CATEGORIES, type Category, type Product } from '../../types/product'
 
 const productBullets = [
   'Produk Lengkap',
@@ -22,6 +22,7 @@ export default function LandingPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [category, setCategory] = useState<Category | 'all'>('all')
+  const [subCategory, setSubCategory] = useState<string>('all')
   const [brand, setBrand] = useState('all')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Product | null>(null)
@@ -40,6 +41,7 @@ export default function LandingPage() {
     const q = query.trim().toLowerCase()
     return products.filter((p) => {
       if (category !== 'all' && p.category !== category) return false
+      if (subCategory !== 'all' && p.subCategory !== subCategory) return false
       if (brand !== 'all' && p.brand !== brand) return false
       if (!q) return true
       return (
@@ -48,7 +50,13 @@ export default function LandingPage() {
         p.variants.some((v) => v.sku.toLowerCase().includes(q))
       )
     })
-  }, [products, category, brand, query])
+  }, [products, category, subCategory, brand, query])
+
+  const subTypeOptions = useMemo(() => {
+    if (category === 'all') return []
+    const inCatalog = new Set(products.filter((p) => p.category === category).map((p) => p.subCategory))
+    return SUB_CATEGORIES[category].filter((s) => inCatalog.has(s))
+  }, [products, category])
 
   const tabs: { key: Category | 'all'; label: string }[] = [
     { key: 'all', label: 'Semua Produk' },
@@ -59,7 +67,12 @@ export default function LandingPage() {
   return (
     <>
       <Hero />
-      <CategorySection onPick={setCategory} />
+      <CategorySection
+        onPick={(c) => {
+          setCategory(c)
+          setSubCategory('all')
+        }}
+      />
 
       <section id="katalog" className="bg-surface-section">
         <div className="mx-auto max-w-content px-4 py-12 sm:px-6 lg:px-8">
@@ -96,7 +109,10 @@ export default function LandingPage() {
                   type="button"
                   role="tab"
                   aria-selected={category === t.key}
-                  onClick={() => setCategory(t.key)}
+                  onClick={() => {
+                    setCategory(t.key)
+                    setSubCategory('all')
+                  }}
                   className={`btn-pill cursor-pointer px-4 py-2 text-xs font-semibold uppercase tracking-wide transition ${
                     category === t.key
                       ? 'bg-plj text-white'
@@ -107,6 +123,32 @@ export default function LandingPage() {
                 </button>
               ))}
             </div>
+
+            {subTypeOptions.length > 0 && (
+              <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3 lg:border-t-0 lg:pt-0">
+                <button
+                  type="button"
+                  onClick={() => setSubCategory('all')}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                    subCategory === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Semua tipe
+                </button>
+                {subTypeOptions.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSubCategory(s)}
+                    className={`cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
+                      subCategory === s ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               {brands.length > 0 && (

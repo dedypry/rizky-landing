@@ -2,12 +2,14 @@ import { MessageCircle, Star } from 'lucide-react'
 import categoryLadder from '../../assets/category-ladder.jpg'
 import categoryDustbin from '../../assets/category-dustbin.jpg'
 import { type Product } from '../../types/product'
+import { catalogImageFor } from '../../data/productImages'
 import { buildWhatsappUrl, priceRange, rupiah } from '../../utils/format'
 import { useSettings } from '../../providers/settings'
 
 export function ProductImage({ product, className = '' }: { product: Product; className?: string }) {
   const fallback = product.category === 'tempat-sampah' ? categoryDustbin : categoryLadder
-  const imgSrc = product.imageUrl || fallback
+  // Prioritas: foto unggahan admin → foto brosur sesuai jenis produk → gambar kategori
+  const imgSrc = product.imageUrl || catalogImageFor(product) || fallback
   return (
     <img
       src={imgSrc}

@@ -4,7 +4,7 @@ import { ImagePlus, Plus, Trash2 } from 'lucide-react'
 import { AppModal } from '../ui/AppModal'
 import { Toggle, inputCls, labelCls, AppSelect } from '../ui/form'
 import { uploadProductImage } from '../../services/cloudinaryService'
-import type { Category, Product, ProductInput, ProductVariant } from '../../types/product'
+import { SUB_CATEGORIES, type Category, type Product, type ProductInput, type ProductVariant } from '../../types/product'
 
 const newVariant = (): ProductVariant => ({
   id: crypto.randomUUID(),
@@ -127,8 +127,20 @@ function FormBody({
           />
         </div>
         <div>
-          <label className={labelCls}>Sub-kategori</label>
-          <input required value={form.subCategory} onChange={(e) => set('subCategory', e.target.value)} className={inputCls} placeholder="mis. Household, Medical Series" />
+          <label className={labelCls}>Tipe / sub-kategori</label>
+          <input
+            required
+            list="sub-categories"
+            value={form.subCategory}
+            onChange={(e) => set('subCategory', e.target.value)}
+            className={inputCls}
+            placeholder={form.category === 'tangga' ? 'mis. Single Telescopic' : 'mis. Pedal Series'}
+          />
+          <datalist id="sub-categories">
+            {SUB_CATEGORIES[form.category].map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
         </div>
         <div>
           <label className={labelCls}>Material</label>

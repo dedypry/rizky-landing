@@ -5,7 +5,11 @@ import { ProductFormModal } from '../../components/admin/ProductFormModal'
 import { ProductImage } from '../../components/landing/ProductCard'
 import { AppModal } from '../../components/ui/AppModal'
 import { Toggle, inputCls, AppSelect } from '../../components/ui/form'
-import { BROCHURE_PRODUCTS } from '../../data/brochureProducts'
+import {
+  BROCHURE_PRODUCTS,
+  DUSTBIN_BROCHURE_PRODUCTS,
+  LADDER_BROCHURE_PRODUCTS,
+} from '../../data/brochureProducts'
 import {
   createProduct,
   fetchProducts,
@@ -108,12 +112,21 @@ export default function ProductsPage() {
     return BROCHURE_PRODUCTS.filter((b) => !existing.has(b.name.trim().toLowerCase()))
   }, [products])
 
-  const seed = async () => {
-    if (missingSeeds.length === 0) return
+  const missingLadder = useMemo(
+    () => missingSeeds.filter((p) => p.category === 'tangga'),
+    [missingSeeds],
+  )
+  const missingDustbin = useMemo(
+    () => missingSeeds.filter((p) => p.category === 'tempat-sampah'),
+    [missingSeeds],
+  )
+
+  const seed = async (items: typeof missingSeeds) => {
+    if (items.length === 0) return
     setBusy(true)
     setError('')
     try {
-      await seedProducts(missingSeeds)
+      await seedProducts(items)
       await load()
     } catch (err) {
       console.error('Seed products error:', err)
@@ -133,9 +146,23 @@ export default function ProductsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           {products.length > 0 && missingSeeds.length > 0 && (
-            <Button variant="secondary" onPress={seed} isDisabled={busy}>
-              <Database className="size-4" /> {busy ? 'Memuat…' : `Migrasi +${missingSeeds.length} produk brosur`}
-            </Button>
+            <>
+              {missingDustbin.length > 0 && (
+                <Button variant="secondary" onPress={() => seed(missingDustbin)} isDisabled={busy}>
+                  <Database className="size-4" /> {busy ? 'Memuat…' : `+${missingDustbin.length} tempat sampah`}
+                </Button>
+              )}
+              {missingLadder.length > 0 && (
+                <Button variant="secondary" onPress={() => seed(missingLadder)} isDisabled={busy}>
+                  <Database className="size-4" /> {busy ? 'Memuat…' : `+${missingLadder.length} tangga`}
+                </Button>
+              )}
+              {missingDustbin.length > 0 && missingLadder.length > 0 && (
+                <Button variant="secondary" onPress={() => seed(missingSeeds)} isDisabled={busy}>
+                  <Database className="size-4" /> {busy ? 'Memuat…' : `Migrasi semua (+${missingSeeds.length})`}
+                </Button>
+              )}
+            </>
           )}
           <Button
             variant="primary"
@@ -177,11 +204,22 @@ export default function ProductsPage() {
           <Database className="mx-auto size-12 text-slate-300" />
           <p className="mt-3 font-bold text-slate-800">Belum ada produk</p>
           <p className="mx-auto max-w-md text-sm text-slate-500">
-            Muat {BROCHURE_PRODUCTS.length} produk hasil migrasi brosur Dalton, Denko & Triple S beserta stok gudang (varian, dimensi, berat, &amp; stok terisi — harga diisi sendiri), atau tambah manual.
+            Migrasi dari brosur:{' '}
+            <b>{DUSTBIN_BROCHURE_PRODUCTS.length} seri tempat sampah</b> (HDPE U-Series, roda, pedal, medis, tiang, indoor)
+            dan <b>{LADDER_BROCHURE_PRODUCTS.length} seri tangga</b> (Dalton, Denko, Triple S). Varian, dimensi, berat, &amp; stok
+            terisi — harga diisi sendiri.
           </p>
-          <Button variant="primary" className="mt-4" onPress={seed} isDisabled={busy}>
-            {busy ? 'Memuat…' : 'Migrasi data brosur & stok'}
-          </Button>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Button variant="primary" onPress={() => seed(missingDustbin)} isDisabled={busy || missingDustbin.length === 0}>
+              {busy ? 'Memuat…' : `Muat ${DUSTBIN_BROCHURE_PRODUCTS.length} seri tempat sampah`}
+            </Button>
+            <Button variant="primary" onPress={() => seed(missingLadder)} isDisabled={busy || missingLadder.length === 0}>
+              {busy ? 'Memuat…' : `Muat ${LADDER_BROCHURE_PRODUCTS.length} seri tangga`}
+            </Button>
+            <Button variant="secondary" onPress={() => seed(missingSeeds)} isDisabled={busy}>
+              {busy ? 'Memuat…' : `Muat semua (${BROCHURE_PRODUCTS.length})`}
+            </Button>
+          </div>
         </div>
       ) : (
         <>
