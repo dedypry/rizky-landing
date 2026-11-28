@@ -12,6 +12,7 @@ import SettingsPage from './pages/settings'
 import BannersPage from './pages/admin/banners'
 import ReturnPolicyPage from './pages/return-policy'
 
+
 export default function App() {
   return (
     <BrowserRouter>
