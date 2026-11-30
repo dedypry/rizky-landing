@@ -57,18 +57,15 @@ export function Hero() {
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
-    setIndex(0)
-  }, [slides.length, slides[0]?.id])
-
-  useEffect(() => {
     if (slides.length < 2) return undefined
     const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), 7000)
     return () => clearInterval(t)
   }, [slides.length])
 
+  const activeIndex = index < slides.length ? index : 0
   const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length)
   const next = () => setIndex((i) => (i + 1) % slides.length)
-  const slide = slides[index]
+  const slide = slides[activeIndex]
 
   return (
     <section id="beranda" className="bg-white">
@@ -78,7 +75,7 @@ export function Hero() {
             <div
               key={s.id}
               className={`absolute inset-0 transition-opacity duration-700 ${
-                i === index ? 'opacity-100' : 'pointer-events-none opacity-0'
+                i === activeIndex ? 'opacity-100' : 'pointer-events-none opacity-0'
               }`}
             >
               <img
@@ -114,7 +111,7 @@ export function Hero() {
               >
                 <ChevronRight className="size-5" />
               </button>
-              <SlideDots count={slides.length} index={index} onPick={setIndex} />
+              <SlideDots count={slides.length} index={activeIndex} onPick={setIndex} />
             </>
           )}
         </div>

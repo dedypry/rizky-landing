@@ -8,13 +8,23 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../configs/firebase'
+import { BROCHURE_PRODUCTS } from '../data/brochureProducts'
 import type { Product, ProductInput } from '../types/product'
 
-const col = collection(db, 'products')
+function fallbackProducts(): Product[] {
+  return BROCHURE_PRODUCTS.map((item, idx) => ({
+    ...item,
+    id: `brochure-${idx + 1}`,
+    deletedAt: null,
+    createdAt: null,
+    updatedAt: null,
+  }))
+}
 
 /** Ambil semua produk yang belum di-soft-delete (filter di client agar tanpa composite index). */
 export async function fetchProducts(): Promise<Product[]> {
-  const snap = await getDocs(col)
+  if (!db) return fallbackProducts()
+  const snap = await getDocs(collection(db, 'products'))
   const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Product, 'id'>) }))
   return list
     .filter((p) => !p.deletedAt)
@@ -22,7 +32,8 @@ export async function fetchProducts(): Promise<Product[]> {
 }
 
 export async function createProduct(input: ProductInput) {
-  await addDoc(col, {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
+  await addDoc(collection(db, 'products'), {
     ...input,
     deletedAt: null,
     createdAt: serverTimestamp(),
@@ -31,15 +42,18 @@ export async function createProduct(input: ProductInput) {
 }
 
 export async function updateProduct(id: string, input: ProductInput) {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
   await updateDoc(doc(db, 'products', id), { ...input, updatedAt: serverTimestamp() })
 }
 
 export async function setProductActive(id: string, isActive: boolean) {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
   await updateDoc(doc(db, 'products', id), { isActive, updatedAt: serverTimestamp() })
 }
 
 /** Soft delete: isi deletedAt, data tidak dihapus permanen. */
 export async function softDeleteProduct(id: string) {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
   await updateDoc(doc(db, 'products', id), {
     deletedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -47,6 +61,8 @@ export async function softDeleteProduct(id: string) {
 }
 
 export async function seedProducts(items: ProductInput[]) {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
+  const col = collection(db, 'products')
   try {
     const batch = writeBatch(db)
     for (const item of items) {

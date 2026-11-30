@@ -8,7 +8,7 @@ export interface StoreSettings {
 }
 
 export const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: 'Rizky Store',
+  storeName: 'GUDANG TANGGA',
   whatsappNumber: '',
   themeColor: '#1D4ED8',
   heroBanners: [],

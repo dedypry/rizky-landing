@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Button } from '@heroui/react'
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Plus, Save, Trash2, Upload } from 'lucide-react'
 import { inputCls, labelCls, Toggle } from '../../../components/ui/form'
@@ -32,20 +32,23 @@ function sortBanners(list: HeroBanner[]) {
 
 export default function BannersPage() {
   const { settings, loaded, apply } = useSettings()
-  const [banners, setBanners] = useState<HeroBanner[]>(() => sortBanners(settings.heroBanners))
+  const [draftBanners, setDraftBanners] = useState<HeroBanner[] | null>(null)
   const [saving, setSaving] = useState(false)
   const [uploadingId, setUploadingId] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [deleting, setDeleting] = useState<HeroBanner | null>(null)
-  const [hydrated, setHydrated] = useState(false)
 
-  useEffect(() => {
-    if (!loaded) return
-    if (!hydrated) {
-      setBanners(sortBanners(settings.heroBanners))
-      setHydrated(true)
-    }
-  }, [loaded, hydrated, settings.heroBanners])
+  const banners = useMemo(
+    () => draftBanners ?? sortBanners(settings.heroBanners),
+    [draftBanners, settings.heroBanners],
+  )
+
+  const setBanners = (updater: HeroBanner[] | ((prev: HeroBanner[]) => HeroBanner[])) => {
+    setDraftBanners((prev) => {
+      const current = prev ?? sortBanners(settings.heroBanners)
+      return typeof updater === 'function' ? updater(current) : updater
+    })
+  }
 
   const dirty = useMemo(() => {
     return bannersSignature(banners) !== bannersSignature(settings.heroBanners ?? [])

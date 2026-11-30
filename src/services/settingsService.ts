@@ -3,11 +3,10 @@ import { db } from '../configs/firebase'
 import { normalizeHeroBanners } from '../types/banner'
 import { DEFAULT_SETTINGS, type StoreSettings } from '../types/settings'
 
-const ref = doc(db, 'settings', 'store')
-
 export async function getSettings(): Promise<StoreSettings> {
+  if (!db) return DEFAULT_SETTINGS
   try {
-    const snap = await getDoc(ref)
+    const snap = await getDoc(doc(db, 'settings', 'store'))
     if (!snap.exists()) return DEFAULT_SETTINGS
     const raw = snap.data() as Partial<StoreSettings>
     return {
@@ -21,5 +20,6 @@ export async function getSettings(): Promise<StoreSettings> {
 }
 
 export async function saveSettings(settings: StoreSettings) {
-  await setDoc(ref, { ...settings, updatedAt: serverTimestamp() }, { merge: true })
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
+  await setDoc(doc(db, 'settings', 'store'), { ...settings, updatedAt: serverTimestamp() }, { merge: true })
 }

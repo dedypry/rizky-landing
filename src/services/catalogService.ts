@@ -11,11 +11,10 @@ import { db } from '../configs/firebase'
 import { postUpload } from './uploadApi'
 import type { CatalogInput, CatalogItem } from '../types/catalog'
 
-const col = collection(db, 'catalogs')
-
 export async function fetchCatalogs(): Promise<CatalogItem[]> {
+  if (!db) return []
   try {
-    const snap = await getDocs(col)
+    const snap = await getDocs(collection(db, 'catalogs'))
     const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<CatalogItem, 'id'>) }))
     return list.sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0))
   } catch (err) {
@@ -25,7 +24,8 @@ export async function fetchCatalogs(): Promise<CatalogItem[]> {
 }
 
 export async function createCatalog(input: CatalogInput) {
-  await addDoc(col, {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
+  await addDoc(collection(db, 'catalogs'), {
     ...input,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -33,6 +33,7 @@ export async function createCatalog(input: CatalogInput) {
 }
 
 export async function updateCatalog(id: string, input: CatalogInput) {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
   await updateDoc(doc(db, 'catalogs', id), {
     ...input,
     updatedAt: serverTimestamp(),
@@ -40,6 +41,7 @@ export async function updateCatalog(id: string, input: CatalogInput) {
 }
 
 export async function deleteCatalog(id: string) {
+  if (!db) throw new Error('Firebase belum dikonfigurasi')
   await deleteDoc(doc(db, 'catalogs', id))
 }
 

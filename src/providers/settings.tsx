@@ -16,6 +16,15 @@ const SettingsContext = createContext<SettingsState>({
 })
 
 const THEME_CACHE_KEY = 'theme-color'
+const STORE_NAME_CACHE_KEY = 'store-name'
+
+function getCachedStoreName(): string {
+  try {
+    return localStorage.getItem(STORE_NAME_CACHE_KEY) || DEFAULT_SETTINGS.storeName
+  } catch {
+    return DEFAULT_SETTINGS.storeName
+  }
+}
 
 function applyThemeColor(hex: string) {
   const s = document.documentElement.style
@@ -41,12 +50,20 @@ try {
 }
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS)
+  const [settings, setSettings] = useState<StoreSettings>(() => ({
+    ...DEFAULT_SETTINGS,
+    storeName: getCachedStoreName(),
+  }))
   const [loaded, setLoaded] = useState(false)
 
   const apply = useCallback((s: StoreSettings) => {
     setSettings(s)
     applyThemeColor(s.themeColor)
+    try {
+      localStorage.setItem(STORE_NAME_CACHE_KEY, s.storeName)
+    } catch {
+      /* abaikan */
+    }
   }, [])
 
   useEffect(() => {
